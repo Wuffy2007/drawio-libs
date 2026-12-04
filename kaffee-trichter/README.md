@@ -25,23 +25,27 @@ Versetzter Trichter: Auslauf hinten über dem Bohnenbehälter, Einfüllöffnung 
 
 ---
 
-# Variante 2: Bohnen-Rutsche (geschlossenes Rohr, Form nach Foto)
+# Variante 2: Bohnen-Rutsche mit Einfülltrichter und Standfüßen
 
 ![Vorschau Rutsche](vorschau-rutsche.png)
 
-Einfüllmund vorne oben (aufgeweitet, Öffnung schräg nach vorne), schräges Rohr, Bogen nach unten,
-Auslauf hinten in den Bohnenbehälter.
+Hinten Auslauf nach unten, schräges Rohr, vorne Bogen nach oben in einen Trichter mit großer,
+waagrechter Öffnung. Zwei Standfüße vorne, zusammen mit dem Auslauf ein stabiler Dreipunkt-Stand.
 
 | Maß | Wert |
 |---|---|
-| Länge × Höhe × Breite | 125 × 110 × 72 mm |
+| Länge × Höhe × Breite | 125 × 110 × 90 mm |
+| Öffnung oben | Ø 90 mm außen (ca. Ø 84 mm innen) |
+| Trichterwände | 50° zur Waagrechten |
 | Rohr / Auslauf | Ø 36 mm außen, Ø 31,2 mm innen |
-| Einfüllmund (außen) | 72 × 44 mm |
-| Rutschwinkel | ca. 35,6° (Innenboden überall ≥ 35°) |
+| Rutschwinkel | ca. 38,6° |
 | Wandstärke | 2,4 mm |
 
 Dateien: `kaffee-rutsche.stl` (druckfertig), `kaffee-rutsche.scad` (parametrisch; die Neigung wird aus
-Länge und Höhe automatisch berechnet).
+Länge, Höhe und Trichtergröße automatisch berechnet).
 
-Druck: aufrecht, Auslauf auf dem Druckbett. Innen sind keine Stützen nötig (max. Überhang ca. 54°).
-Für eine saubere Unterseite außen optional Stützen „nur auf Druckplatte“.
+Druck: aufrecht, Auslauf und Füße auf dem Druckbett, **keine Stützen nötig**. Die Füße stützen
+den Trichter beim Druck gleich mit ab.
+
+Parameter Standfüße: `einstecktiefe` (Auslauf ragt unter die Füße, z. B. in die Behälteröffnung;
+dann kleine Stützen unter den Füßen), `fuss_loch_d` (Sackloch für Gummifüße/Schrauben).
