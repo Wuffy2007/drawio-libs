@@ -38,14 +38,14 @@ Koordinaten: x = 0 = Mitte des bisherigen senkrechten Auslaufs, z = 0 = Wasserta
 
 | Maß | Wert |
 |---|---|
-| Gesamtlänge | ca. 312 mm (x = −104 … 208) |
-| Öffnung hinten (auf Deckelhöhe) | x = −104 … −28, 30 mm breit |
+| Gesamtlänge | ca. 305 mm (x = −97 … 208), 120 mm breit |
+| Öffnung hinten (auf Deckelhöhe) | x = −97 … −28, 40 mm breit |
 | Rohr an der Regalkante (x = 92) | Oberkante 104 mm (Regal 108 mm → 4 mm Luft) |
-| Trichteröffnung | x = 96 … 208 × 90 mm breit, Rand auf 156 mm |
-| Rutschwinkel | ca. 28° (steilstes, was Regal und Behälterkante zulassen) |
-| Rohr | Ø 30 mm außen, Ø 25,2 mm innen, Wand 2,4 mm |
+| Trichteröffnung | x = 96 … 208 × 120 mm breit, Rand auf 156 mm, außen mit 12-mm-Kiel |
+| Rutschwinkel | ca. 28,8° (steilstes, was Regal und Behälterkante zulassen) |
+| Rohr | oval, 40 × 22 mm außen, ca. 35 × 17 mm innen, Wand 2,4 mm |
 
-Anpassen in `kaffee-rutsche.scad`: `regal_x`, `regal_z`, `luft`, `oeffnung_vorne`, `rohr_d`,
+Anpassen in `kaffee-rutsche.scad`: `regal_x`, `regal_z`, `luft`, `oeffnung_vorne`, `rohr_breite`, `rohr_hoehe`, `trichter_b`,
 `trichter_vorne`, `trichter_z`, `fuss_hinten_x`. Der Rutschwinkel wird automatisch so steil wie
 möglich gewählt.
 

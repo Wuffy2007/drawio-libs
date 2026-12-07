@@ -25,19 +25,21 @@ regal_z      = 108;  // Unterkante Regal über dem Wassertankdeckel
 luft         = 4;    // Sicherheitsabstand zum Regal
 oeffnung_vorne = -28; // vorderes Ende der Öffnung (muss über dem Bohnenbehälter liegen)
 
-/* [Rohr] */
-rohr_d       = 30;   // Außendurchmesser Rohr (innen = rohr_d - 2*wand)
+/* [Rohr, oval] */
+rohr_breite  = 40;   // Außenbreite des ovalen Rohres
+rohr_hoehe   = 22;   // Außenhöhe (quer zur Rohrachse gemessen)
 wand         = 2.4;  // Wandstärke
 
 /* [Einfülltrichter vor dem Regal] */
 trichter_vorne = 208; // Vorderkante der Öffnung oben
 trichter_z   = 156;  // Höhe des Trichterrands
-trichter_b   = 90;   // Breite der Öffnung
+trichter_b   = 120;  // Breite der Öffnung
 trichter_eck_r = 20; // Eckenradius der Öffnung
 boden_winkel = 47;   // Neigung der Trichter-Vorderwand (>= 45)
+trichter_kiel = 12;  // Kiel unter dem Trichter (macht die Unterseite druckbar)
 
 /* [Standfüße und Rahmen] */
-fuss_spur    = 74;   // Abstand der Füße quer (Mitte zu Mitte)
+fuss_spur    = 90;   // Abstand der Füße quer (Mitte zu Mitte)
 fuss_hinten_x = 55;  // Position der Hinterbeine (müssen auf dem Wassertankdeckel stehen)
 fuss_teller_d = 18;  // Durchmesser Fußteller
 fuss_teller_h = 3;   // Höhe Fußteller
@@ -54,13 +56,15 @@ $fn = 72;
 // ---------------------------------------------------------------------
 //  Geometrie
 // ---------------------------------------------------------------------
-r0 = rohr_d / 2;
-ri = r0 - wand;
+b0 = rohr_hoehe / 2;  c0 = rohr_breite / 2;        // Halbachsen außen
+bi = b0 - wand;       ci = c0 - wand;               // Halbachsen innen
 K  = [regal_x, regal_z - luft];          // First muss hier unter dem Regal durch
 
 // Spitzbogen/Kiel: keine Fläche flacher als 42° zur Waagrechten
 function psi(al) = acos(min(1, cos(42) / cos(al)));
-function a_von(al) = r0 / cos(psi(al));                 // First/Kiel-Abstand zur Achse
+// First/Kiel-Abstand zur Achse (Tangenten unter psi an die Ellipse)
+function spitze(b, c, ps) = sqrt(b*b + c*c*tan(ps)*tan(ps));
+function a_von(al) = spitze(b0, c0, psi(al));
 // Höhe des Firsts an der Regalkante, wenn der Kiel bei oeffnung_vorne auf z = 0 liegt
 function first_an_K(al) = (K[0] - oeffnung_vorne)*tan(al) + 2*a_von(al)/cos(al);
 function loese(lo, hi, n) = n == 0 ? lo :
@@ -94,13 +98,15 @@ assert(sR < sQ, "Trichter zu klein: trichter_vorne vergrößern oder trichter_z 
 // ---------------------------------------------------------------------
 //  Rohrquerschnitt und Rohr
 // ---------------------------------------------------------------------
-function prof_pts(r, kiel) = let(n = $fn) concat(
-    [[r/cos(psi_a), 0]],                                             // First (oben)
+// Ovaler Querschnitt (lokal: +x = oben/First, -x = unten/Kiel, y = quer)
+function prof_pts(b, c, kiel) = let(n = $fn, wt = atan(c/b*tan(psi_a)), sp = spitze(b, c, psi_a))
+    concat(
+    [[sp, 0]],                                                       // First (oben)
     [ for (i = [0:n-1]) let(w = 360*i/n)
-        if (w > psi_a + 0.5 && w < 360 - psi_a - 0.5 &&
-            !(kiel && abs(w - 180) < psi_a + 0.5)) [r*cos(w), r*sin(w)]
-        else if (kiel && i == n/2) [-r/cos(psi_a), 0] ]);                // Kiel (unten)
-module prof(r, kiel) { polygon(prof_pts(r, kiel)); }
+        if (w > wt + 0.5 && w < 360 - wt - 0.5 &&
+            !(kiel && abs(w - 180) < wt + 0.5)) [b*cos(w), c*sin(w)]
+        else if (kiel && i == n/2) [-sp, 0] ]);                          // Kiel (unten)
+module prof(b, c, kiel) { polygon(prof_pts(b, c, kiel)); }
 
 module rohr(s_von, s_bis) {
     P = A(s_von);
@@ -119,8 +125,11 @@ module trichter_aussen() {
     hull() {
         translate([0, 0, trichter_z - 0.01]) linear_extrude(0.01)
             rrect(x_hinten, trichter_vorne, trichter_b/2, trichter_eck_r);
-        rohr(sR, sR + 0.01) prof(r0 - 0.05, true);   // minimal kleiner: keine Doppelflächen
-        rohr(sQ, sQ + 0.01) prof(r0 - 0.05, true);
+        rohr(sR, sR + 0.01) prof(b0 - 0.05, c0 - 0.05, true);   // minimal kleiner: keine Doppelflächen
+        rohr(sQ, sQ + 0.01) prof(b0 - 0.05, c0 - 0.05, true);
+        // Kiel unter dem Trichter (nur außen)
+        for (q = [A(sR) - a*nv, A(sQ) - a*nv])
+            translate([q[0], 0, q[1] - trichter_kiel]) cube(0.02, center = true);
     }
 }
 module trichter_innen() {
@@ -129,8 +138,8 @@ module trichter_innen() {
         translate([0, 0, trichter_z - 0.01]) linear_extrude(2)
             rrect(x_hinten + wand, trichter_vorne - e, trichter_b/2 - wand*1.2,
                   trichter_eck_r - wand);
-        rohr(sR, sR + 0.01) prof(ri + 0.05, false);
-        rohr(sQ, sQ + 0.01) prof(ri + 0.05, false);
+        rohr(sR, sR + 0.01) prof(bi + 0.05, ci + 0.05, false);
+        rohr(sQ, sQ + 0.01) prof(bi + 0.05, ci + 0.05, false);
     }
 }
 
@@ -181,11 +190,11 @@ module fussloecher() {
 // ---------------------------------------------------------------------
 difference() {
     union() {
-        rohr(s0, sR + 0.5) prof(r0, true);        // ab sR übernimmt die Trichterhülle
+        rohr(s0, sR + 0.5) prof(b0, c0, true);        // ab sR übernimmt die Trichterhülle
         trichter_aussen();
         gestell();
     }
-    rohr(s0 - 5, sR + 0.5) prof(ri, false);
+    rohr(s0 - 5, sR + 0.5) prof(bi, ci, false);
     trichter_innen();
     fussloecher();
     translate([-500, -500, -100]) cube([1000, 1000, 100]);   // nichts unter z = 0
