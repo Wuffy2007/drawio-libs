@@ -179,6 +179,11 @@ module gestell() {
     }
     schiene(vorn_unten(-1), vorn_unten(1));
     schiene(hinten_unten(-1), hinten_unten(1));
+    // Mittelschiene und Mittelpfosten: trägt die Kielspitze unter dem Trichter,
+    // damit sie beim Druck nicht in der Luft beginnt
+    kspitze = A(sR) - a*nv - [0, trichter_kiel];
+    schiene([hinten_unten(1)[0], 0], [vorn_unten(1)[0], 0]);
+    translate([kspitze[0], 0, 0]) cylinder(d1 = 14, d2 = 8, h = kspitze[1] + 3, $fn = 32);
 }
 
 module fussloecher() {

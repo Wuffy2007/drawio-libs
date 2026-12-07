@@ -49,5 +49,8 @@ Anpassen in `kaffee-rutsche.scad`: `regal_x`, `regal_z`, `luft`, `oeffnung_vorne
 `trichter_vorne`, `trichter_z`, `fuss_hinten_x`. Der Rutschwinkel wird automatisch so steil wie
 möglich gewählt.
 
+Ein Mittelpfosten auf einer Mittelschiene trägt die Kielspitze unter dem Trichter, damit sie beim
+Druck nicht in der Luft beginnt (schichtweise auf freischwebende Inseln geprüft: keine).
+
 Druck **ohne Stützstrukturen**: aufrecht, Rohrende, Füße und Bodenrahmen auf dem Druckbett.
 Empfehlung: PETG, 0,2 mm Schicht, 3 Wandlinien, 20–30 % Infill, Brim 5 mm.
