@@ -45,6 +45,10 @@ Koordinaten: x = 0 = Mitte des bisherigen senkrechten Auslaufs, z = 0 = Wasserta
 | Rutschwinkel | ca. 28,8° (steilstes, was Regal und Behälterkante zulassen) |
 | Rohr | oval, 40 × 22 mm außen, ca. 35 × 17 mm innen, Wand 2,4 mm |
 
+`kaffee-rutsche.step`: derselbe Körper als STEP-Volumenkörper für Autodesk Fusion 360
+(Datei → Öffnen bzw. Hochladen). Facettiert, ohne Konstruktionsverlauf – Änderungen in Fusion per
+Direktmodellierung, oder die Maße hier in der `.scad` ändern und neu exportieren.
+
 Anpassen in `kaffee-rutsche.scad`: `regal_x`, `regal_z`, `luft`, `oeffnung_vorne`, `rohr_breite`, `rohr_hoehe`, `trichter_b`,
 `trichter_vorne`, `trichter_z`, `fuss_hinten_x`. Der Rutschwinkel wird automatisch so steil wie
 möglich gewählt.
