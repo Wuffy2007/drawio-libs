@@ -25,33 +25,30 @@ Versetzter Trichter: Auslauf hinten über dem Bohnenbehälter, Einfüllöffnung 
 
 ---
 
-# Variante 2: Bohnen-Rutsche mit Einfülltrichter und 4 Standfüßen
+# Variante 2: Bohnen-Rutsche unter dem Regal durch, Trichter vor dem Regal
 
 ![Vorschau Rutsche](vorschau-rutsche.png)
 
-Hinten Auslauf nach unten, schräges Rohr, vorne Bogen nach oben in einen Trichter mit großer,
-waagrechter Öffnung. Das Ganze steht auf 4 Standfüßen.
+Gerades, schräges Rohr: hinten auf Deckelhöhe waagrecht abgeschnitten (Öffnung liegt flach über
+dem Bohnenbehälter), läuft knapp unter der Regalkante durch und geht vor dem Regal in einen
+Trichter mit großer Öffnung über. Steht auf 4 Standfüßen auf dem Wassertankdeckel.
+
+Koordinaten: x = 0 = Mitte des bisherigen senkrechten Auslaufs, z = 0 = Wassertankdeckel.
 
 | Maß | Wert |
 |---|---|
-| Länge × Breite × Höhe | 200 × 92 × 145 mm |
-| Öffnung oben | Ø 90 mm außen |
-| Trichterwände | 47° zur Waagrechten |
-| Rohr / Auslauf | Ø 36 mm außen, Ø 31,2 mm innen |
-| Rutschwinkel | ca. 30,6° (Innenboden rund) |
-| Wandstärke | 2,4 mm |
+| Gesamtlänge | ca. 242 mm (x = −55 … 187) |
+| Öffnung hinten (auf Deckelhöhe) | x = −55 … +14, 36 mm breit |
+| Rohr an der Regalkante (x = 92) | Oberkante 103 mm (Regal 108 mm → 5 mm Luft) |
+| Trichter | Ø 90 mm, ab x = 97 (5 mm vor der Regalkante), Rand 154 mm hoch |
+| Rutschwinkel | 35° |
+| Rohr | Ø 36 mm außen, Ø 31,2 mm innen, Wand 2,4 mm |
 
-Gestell:
-- 4 Füße (Teller Ø 18 mm), Beine Ø 14 → 10 mm
-- Bodenrahmen (8 × 4 mm) verbindet alle Füße und den Auslauf
-- Vorderbeine mit Diagonalkreuz (quer) und Kniestreben (längs, ca. 55°)
+Gestell: 4 Füße (Teller Ø 18 mm) auf Bodenrahmen (8 × 4 mm), Vorderbeine mit Diagonalkreuz und
+Kniestreben, Mittelschiene bis zum Rohrende.
 
-Dateien: `kaffee-rutsche.stl` (druckfertig), `kaffee-rutsche.scad` (parametrisch; der Rutschwinkel wird
-aus Länge, Höhe und Trichtergröße automatisch berechnet und muss >= 30° bleiben).
+Anpassen in `kaffee-rutsche.scad`: `regal_x` (Regalkante), `regal_z` (Unterkante Regal),
+`luft`, `rutsch_winkel`, `trichter_d`, `fuss_hinten_x` (Hinterbeine müssen auf dem Wassertankdeckel stehen).
 
-Druck **ohne Stützstrukturen**: aufrecht, Auslauf, Füße und Bodenrahmen liegen auf dem Druckbett.
-Das Rohr hat oben einen leichten Spitzbogen und unten außen einen Kiel, damit keine Fläche
-flacher als ca. 42° überhängt. Alle Streben stehen steiler als 45°.
-Empfehlung: PETG, 0,2 mm Schicht, 3 Wandlinien, 20–30 % Infill (für Beine und Kiel), Brim 5 mm.
-
-`fuss_loch_d` setzt ein Sackloch unten in die Füße (z. B. 3 mm für Gummifüße oder Schrauben).
+Druck **ohne Stützstrukturen**: aufrecht, Rohrende, Füße und Bodenrahmen auf dem Druckbett.
+Empfehlung: PETG, 0,2 mm Schicht, 3 Wandlinien, 20–30 % Infill, Brim 5 mm.
