@@ -29,26 +29,25 @@ Versetzter Trichter: Auslauf hinten über dem Bohnenbehälter, Einfüllöffnung 
 
 ![Vorschau Rutsche](vorschau-rutsche.png)
 
-Gerades, schräges Rohr: hinten auf Deckelhöhe waagrecht abgeschnitten (Öffnung liegt flach über
-dem Bohnenbehälter), läuft knapp unter der Regalkante durch und geht vor dem Regal in einen
-Trichter mit großer Öffnung über. Steht auf 4 Standfüßen auf dem Wassertankdeckel.
+Gerades, schräges Rohr: hinten auf Deckelhöhe waagrecht abgeschnitten, die Öffnung liegt flach
+über dem Bohnenbehälter. Das Rohr läuft knapp unter der Regalkante durch und mündet vor dem Regal
+in einen Trichter mit senkrechter Rückwand (an der Regalkante) und schräger Vorderwand.
+Steht auf 4 Standfüßen auf dem Wassertankdeckel.
 
 Koordinaten: x = 0 = Mitte des bisherigen senkrechten Auslaufs, z = 0 = Wassertankdeckel.
 
 | Maß | Wert |
 |---|---|
-| Gesamtlänge | ca. 242 mm (x = −55 … 187) |
-| Öffnung hinten (auf Deckelhöhe) | x = −55 … +14, 36 mm breit |
-| Rohr an der Regalkante (x = 92) | Oberkante 103 mm (Regal 108 mm → 5 mm Luft) |
-| Trichter | Ø 90 mm, ab x = 97 (5 mm vor der Regalkante), Rand 154 mm hoch |
-| Rutschwinkel | 35° |
-| Rohr | Ø 36 mm außen, Ø 31,2 mm innen, Wand 2,4 mm |
+| Gesamtlänge | ca. 312 mm (x = −104 … 208) |
+| Öffnung hinten (auf Deckelhöhe) | x = −104 … −28, 30 mm breit |
+| Rohr an der Regalkante (x = 92) | Oberkante 104 mm (Regal 108 mm → 4 mm Luft) |
+| Trichteröffnung | x = 96 … 208 × 90 mm breit, Rand auf 156 mm |
+| Rutschwinkel | ca. 28° (steilstes, was Regal und Behälterkante zulassen) |
+| Rohr | Ø 30 mm außen, Ø 25,2 mm innen, Wand 2,4 mm |
 
-Gestell: 4 Füße (Teller Ø 18 mm) auf Bodenrahmen (8 × 4 mm), Vorderbeine mit Diagonalkreuz und
-Kniestreben, Mittelschiene bis zum Rohrende.
-
-Anpassen in `kaffee-rutsche.scad`: `regal_x` (Regalkante), `regal_z` (Unterkante Regal),
-`luft`, `rutsch_winkel`, `trichter_d`, `fuss_hinten_x` (Hinterbeine müssen auf dem Wassertankdeckel stehen).
+Anpassen in `kaffee-rutsche.scad`: `regal_x`, `regal_z`, `luft`, `oeffnung_vorne`, `rohr_d`,
+`trichter_vorne`, `trichter_z`, `fuss_hinten_x`. Der Rutschwinkel wird automatisch so steil wie
+möglich gewählt.
 
 Druck **ohne Stützstrukturen**: aufrecht, Rohrende, Füße und Bodenrahmen auf dem Druckbett.
 Empfehlung: PETG, 0,2 mm Schicht, 3 Wandlinien, 20–30 % Infill, Brim 5 mm.

@@ -1,11 +1,11 @@
 // =====================================================================
 //  Bohnen-Rutsche für Kaffeevollautomaten unter einem Regal
 //
-//  Hinten: gerades, schräges Rohr über dem Bohnenbehälter, auf Deckelhöhe
-//          waagrecht abgeschnitten (Öffnung liegt flach über dem Behälter)
+//  Hinten: gerades, schräges Rohr, auf Deckelhöhe waagrecht abgeschnitten;
+//          die Öffnung liegt flach über dem Bohnenbehälter
 //  Mitte : Rohr läuft knapp unter der Regalvorderkante durch
-//  Vorne : vor dem Regal Bogen nach oben in einen Trichter mit großer
-//          Öffnung oben
+//  Vorne : Trichter vor dem Regal: senkrechte Rückwand an der Regalkante,
+//          schräge Vorderwand, große längliche Öffnung oben
 //  Unten : 4 Standfüße auf einem Bodenrahmen (auf dem Wassertankdeckel),
 //          Vorderbeine verstrebt
 //
@@ -19,24 +19,26 @@
 //  Alle Maße in mm (Außenmaße).
 // =====================================================================
 
-/* [Regal] */
-regal_x      = 92;   // Regalvorderkante (x ab Mitte bisheriger Auslauf)
+/* [Regal und Bohnenbehälter] */
+regal_x      = 92;   // Regalvorderkante
 regal_z      = 108;  // Unterkante Regal über dem Wassertankdeckel
-luft         = 5;    // Sicherheitsabstand zum Regal
+luft         = 4;    // Sicherheitsabstand zum Regal
+oeffnung_vorne = -28; // vorderes Ende der Öffnung (muss über dem Bohnenbehälter liegen)
 
 /* [Rohr] */
-rutsch_winkel = 35;  // Gefälle des Rohres (>= 30)
-rohr_d       = 36;   // Außendurchmesser Rohr
+rohr_d       = 30;   // Außendurchmesser Rohr (innen = rohr_d - 2*wand)
 wand         = 2.4;  // Wandstärke
-bogen_r      = 22;   // Biegeradius vorne (Mittellinie)
 
 /* [Einfülltrichter vor dem Regal] */
-trichter_d   = 90;   // Außendurchmesser der Öffnung oben
-trichter_winkel = 43; // Wandneigung zur Senkrechten (<= 45 für Druck ohne Stützen)
+trichter_vorne = 208; // Vorderkante der Öffnung oben
+trichter_z   = 156;  // Höhe des Trichterrands
+trichter_b   = 90;   // Breite der Öffnung
+trichter_eck_r = 20; // Eckenradius der Öffnung
+boden_winkel = 47;   // Neigung der Trichter-Vorderwand (>= 45)
 
 /* [Standfüße und Rahmen] */
 fuss_spur    = 74;   // Abstand der Füße quer (Mitte zu Mitte)
-fuss_hinten_x = 55;  // Position der Hinterbeine (auf dem Wassertankdeckel)
+fuss_hinten_x = 55;  // Position der Hinterbeine (müssen auf dem Wassertankdeckel stehen)
 fuss_teller_d = 18;  // Durchmesser Fußteller
 fuss_teller_h = 3;   // Höhe Fußteller
 bein_d_unten = 14;   // Beindurchmesser unten
@@ -47,127 +49,127 @@ rahmen_h     = 4;    // Höhe Bodenrahmen
 fuss_loch_d  = 0;    // Sackloch unten im Fuß (z. B. 3 für Gummifüße/Schrauben), 0 = aus
 fuss_loch_t  = 8;    // Tiefe des Sacklochs
 
-segmente = 72;       // Punkte pro Querschnitt (gerade Zahl)
-schritte = 20;       // Auflösung von Bogen und Trichter
+$fn = 72;
 
 // ---------------------------------------------------------------------
-alpha = rutsch_winkel;
-r0  = rohr_d / 2;
-R   = trichter_d / 2;
-Rb  = bogen_r;
-hc  = (R - r0) / tan(trichter_winkel);         // Höhe des Trichterkegels
+//  Geometrie
+// ---------------------------------------------------------------------
+r0 = rohr_d / 2;
+ri = r0 - wand;
+K  = [regal_x, regal_z - luft];          // First muss hier unter dem Regal durch
 
-// Spitzbogen-/Kielwinkel je nach Rohrneigung th: so steil, dass keine
-// Fläche flacher als 42° zur Waagrechten wird (bei th >= 42° rund)
-function psi(th) = acos(min(1, cos(42) / cos(th)));
-a_first = r0 / cos(psi(alpha));                 // First/Kiel: Abstand von der Achse
+// Spitzbogen/Kiel: keine Fläche flacher als 42° zur Waagrechten
+function psi(al) = acos(min(1, cos(42) / cos(al)));
+function a_von(al) = r0 / cos(psi(al));                 // First/Kiel-Abstand zur Achse
+// Höhe des Firsts an der Regalkante, wenn der Kiel bei oeffnung_vorne auf z = 0 liegt
+function first_an_K(al) = (K[0] - oeffnung_vorne)*tan(al) + 2*a_von(al)/cos(al);
+function loese(lo, hi, n) = n == 0 ? lo :
+    (first_an_K((lo+hi)/2) > K[1] ? loese(lo, (lo+hi)/2, n-1) : loese((lo+hi)/2, hi, n-1));
+alpha = loese(5, 60, 40);                // steilstes mögliches Gefälle
 
-// Rohrachse: der First (Oberkante) läuft an der Regalkante luft mm unter dem Regal
-K = [regal_x, regal_z - luft];
-function achse_z(x) = K[1] - a_first/cos(alpha) + (x - K[0])*tan(alpha);
-function achse_x(z) = K[0] + (z - K[1] + a_first/cos(alpha)) / tan(alpha);
-tv = [cos(alpha), sin(alpha)];
-nv = [-sin(alpha), cos(alpha)];
+a   = a_von(alpha);
+psi_a = psi(alpha);
+t   = [cos(alpha), sin(alpha)];
+nv  = [-sin(alpha), cos(alpha)];
+kiel_z  = function(x) (x - oeffnung_vorne)*tan(alpha);
+A   = function(s) [oeffnung_vorne, 0] + a*nv + s*t;     // Rohrachse (s = 0: Kiel auf z = 0)
 
-// Trichter steht ganz vor dem Regal
-P3x = regal_x + luft + R;
-P2  = [P3x - Rb*(1 - sin(alpha)), achse_z(P3x - Rb*(1 - sin(alpha)))];
-C2  = P2 + Rb*nv;
-P3  = P2 + [Rb*(1 - sin(alpha)), Rb*cos(alpha)];
-hoehe = P3[1] + hc;
+// Trichter: Rückwand senkrecht bei x_hinten, Vorderwand mit boden_winkel
+x_hinten = regal_x + luft;
+tb  = tan(boden_winkel);
+xq  = (trichter_z - trichter_vorne*tb + oeffnung_vorne*tan(alpha)) / (tan(alpha) - tb);
+sQ  = (xq - oeffnung_vorne) / cos(alpha);              // Kiel trifft die Vorderwand
+sR  = (x_hinten + a*sin(alpha) - A(0)[0]) / cos(alpha); // First genau an der Rückwand
+s0  = -(2*a/cos(alpha) + 2) / sin(alpha);              // Rohranfang sicher unter z = 0
 
-// Rohrende hinten (unter z = 0 beginnen, wird bei z = 0 abgeschnitten)
-S0  = [achse_x(-a_first/cos(alpha) - 3), -a_first/cos(alpha) - 3];
-x_first0 = K[0] - K[1]/tan(alpha);                          // First schneidet z = 0
-x_kiel0  = K[0] - (K[1] - 2*a_first/cos(alpha))/tan(alpha); // Kiel schneidet z = 0
-function kiel_z(x) = achse_z(x) - a_first/cos(alpha);
+x_first0 = oeffnung_vorne - 2*a*sin(alpha) - 2*a*cos(alpha)/tan(alpha);
 
-echo(str("Öffnung hinten auf Deckelhöhe: x = ", x_first0, " bis ", x_kiel0, " (", x_kiel0 - x_first0, " mm lang)"));
-echo(str("Trichterrand: x = ", P3x - R, " bis ", P3x + R, ", Höhe ", hoehe));
-echo(str("Gesamtlänge: ", P3x + R - x_first0, " mm"));
-assert(alpha >= 30, "Rutsche zu flach");
-assert(P2[0] - a_first*sin(alpha) >= regal_x, "Bogen beginnt noch unter dem Regal");
-assert(segmente % 2 == 0, "segmente muss gerade sein");
+echo(str("Rutschwinkel: ", alpha, " Grad"));
+echo(str("Öffnung hinten auf Deckelhöhe: x = ", x_first0, " bis ", oeffnung_vorne));
+echo(str("Trichter: x = ", x_hinten, " bis ", trichter_vorne, ", Rand auf z = ", trichter_z,
+         ", Rohr mündet bei x = ", xq));
+assert(alpha >= 22, "Gefälle zu flach – Regal zu niedrig für diese Anordnung");
+assert(sR < sQ, "Trichter zu klein: trichter_vorne vergrößern oder trichter_z erhöhen");
 
-// Querschnitt: [P, th, r, kiel]
-function profil(d, vor, nach) =
-    let(
-        dk = d / cos(trichter_winkel),          // Wand im Kegel waagrecht gemessen
-        k  = d == 0,                            // Kiel nur außen
-        rohr    = [ [S0 - vor*tv, alpha, r0-d, k] ],
-        bogen2  = [ for (i = [0:schritte]) let(th = alpha + (90-alpha)*i/schritte)
-                    [C2 + Rb*[sin(th), -cos(th)], th, r0-d, k] ],
-        kegel   = [ for (i = [1:schritte]) let(t = i/schritte)
-                    [P3 + [0, hc*t + (i == schritte ? nach : 0)], 90,
-                     r0 + (R - r0)*t - (d + (dk - d)*t), k] ]
-    ) concat(rohr, bogen2, kegel);
+// ---------------------------------------------------------------------
+//  Rohrquerschnitt und Rohr
+// ---------------------------------------------------------------------
+function prof_pts(r, kiel) = let(n = $fn) concat(
+    [[r/cos(psi_a), 0]],                                             // First (oben)
+    [ for (i = [0:n-1]) let(w = 360*i/n)
+        if (w > psi_a + 0.5 && w < 360 - psi_a - 0.5 &&
+            !(kiel && abs(w - 180) < psi_a + 0.5)) [r*cos(w), r*sin(w)]
+        else if (kiel && i == n/2) [-r/cos(psi_a), 0] ]);                // Kiel (unten)
+module prof(r, kiel) { polygon(prof_pts(r, kiel)); }
 
-function radius(r, phi, ps, kiel) =
-    let(a_oben = abs(180 - phi), a_unten = min(phi, 360 - phi))
-    (a_oben < ps) ? r / cos(ps - a_oben) :
-    (kiel && a_unten < ps) ? r / cos(ps - a_unten) : r;
+module rohr(s_von, s_bis) {
+    P = A(s_von);
+    multmatrix([[nv[0], 0, t[0], P[0]],
+                [0,    -1, 0,    0   ],
+                [nv[1], 0, t[1], P[1]],
+                [0,     0, 0,    1   ]])
+        linear_extrude(height = s_bis - s_von) children();
+}
 
-function ring(q) = let(th = q[1], ps = psi(th))
-    [ for (j = [0:segmente-1]) let(phi = 360*j/segmente,
-          rho = radius(q[2], phi, ps, q[3]), u = rho*cos(phi))
-      [q[0][0] + sin(th)*u, rho*sin(phi), q[0][1] - cos(th)*u] ];
+module rrect(x0, x1, hb, r) {
+    hull() for (x = [x0 + r, x1 - r], y = [-hb + r, hb - r]) translate([x, y]) circle(r = r);
+}
 
-module loft(p) {
-    n = segmente; k = len(p);
-    pts = [ for (q = p) each ring(q) ];
-    seiten = [ for (i = [0:k-2], j = [0:n-1])
-               [i*n + j, (i+1)*n + j, (i+1)*n + (j+1)%n, i*n + (j+1)%n] ];
-    anfang = [ [ for (j = [0:n-1]) j ] ];
-    ende   = [ [ for (j = [n-1:-1:0]) (k-1)*n + j ] ];
-    polyhedron(points = pts, faces = concat(anfang, seiten, ende), convexity = 6);
+module trichter_aussen() {
+    hull() {
+        translate([0, 0, trichter_z - 0.01]) linear_extrude(0.01)
+            rrect(x_hinten, trichter_vorne, trichter_b/2, trichter_eck_r);
+        rohr(sR, sR + 0.01) prof(r0 - 0.05, true);   // minimal kleiner: keine Doppelflächen
+        rohr(sQ, sQ + 0.01) prof(r0 - 0.05, true);
+    }
+}
+module trichter_innen() {
+    e = wand / sin(boden_winkel);
+    hull() {
+        translate([0, 0, trichter_z - 0.01]) linear_extrude(2)
+            rrect(x_hinten + wand, trichter_vorne - e, trichter_b/2 - wand*1.2,
+                  trichter_eck_r - wand);
+        rohr(sR, sR + 0.01) prof(ri + 0.05, false);
+        rohr(sQ, sQ + 0.01) prof(ri + 0.05, false);
+    }
 }
 
 // ---------------------------------------------------------------------
 //  Gestell
 // ---------------------------------------------------------------------
 yf = fuss_spur / 2;
-
-// Ansatzpunkte am Körper
-vorn_oben  = function(s) let(phi = s*55, rho = r0 + 6)
-    [P3[0] + (rho-1)*cos(phi), (rho-1)*sin(phi), P3[1] + 6/tan(trichter_winkel) + 1];
-hinten_oben = function(s) [fuss_hinten_x, s*8, achse_z(fuss_hinten_x) - r0/cos(alpha) + 3];
-
-// Fußpunkte
-vorn_unten  = function(s) [P3[0] + 18, s*yf, 0];
+xf = trichter_vorne - 28;                                 // Vorderfüße
+boden_z = function(x) trichter_z - (trichter_vorne - x)*tb; // Vorderwand außen (Mitte)
+vorn_unten  = function(s) [xf, s*yf, 0];
+vorn_oben   = function(s) [xf - 4, s*12, boden_z(xf - 4) + 6];
 hinten_unten = function(s) [fuss_hinten_x - 5, s*yf, 0];
+hinten_oben  = function(s) [fuss_hinten_x, s*7, kiel_z(fuss_hinten_x) + 4];
+function lerp(p, q, u) = p + (q - p)*u;
 
-function lerp(a, b, t) = a + (b - a)*t;
-
-module stab(a, b, da, db) {
-    hull() { translate(a) sphere(d = da, $fn = 24); translate(b) sphere(d = db, $fn = 24); }
+module stab(p, q, dp, dq) {
+    hull() { translate(p) sphere(d = dp, $fn = 24); translate(q) sphere(d = dq, $fn = 24); }
 }
-module schiene(a, b) {   // flache Bodenschiene
-    hull() for (p = [a, b]) translate([p[0], p[1], 0]) cylinder(d = rahmen_b, h = rahmen_h, $fn = 24);
+module schiene(p, q) {
+    hull() for (v = [p, q]) translate([v[0], v[1], 0]) cylinder(d = rahmen_b, h = rahmen_h, $fn = 24);
 }
 
 module gestell() {
     for (s = [-1, 1]) {
-        // Fußteller
         for (p = [vorn_unten(s), hinten_unten(s)])
             translate(p) cylinder(d = fuss_teller_d, h = fuss_teller_h, $fn = 48);
-        // Beine
         stab(vorn_unten(s), vorn_oben(s), bein_d_unten, bein_d_oben);
         stab(hinten_unten(s), hinten_oben(s), bein_d_unten, bein_d_oben);
-        // Diagonalkreuz zwischen den Vorderbeinen (Fuß links -> Bein rechts oben)
+        // Diagonalkreuz quer zwischen den Vorderbeinen
         stab(vorn_unten(-s), lerp(vorn_unten(s), vorn_oben(s), 0.75), strebe_d, strebe_d);
-        // Kniestrebe längs: von der Seitenschiene schräg (ca. 55°) zum Vorderbein
-        let(zk = 0.6 * vorn_oben(s)[2], ziel = lerp(vorn_unten(s), vorn_oben(s), 0.6),
-            dy = abs(s*yf - ziel[1]), dh = zk / tan(55),
+        // Kniestrebe längs (ca. 55°)
+        let(ziel = lerp(vorn_unten(s), vorn_oben(s), 0.6),
+            dy = abs(s*yf - ziel[1]), dh = ziel[2] / tan(55),
             dx = sqrt(max(0, dh*dh - dy*dy)))
             stab([ziel[0] - dx, s*yf, 0], ziel, strebe_d, strebe_d);
-        // Seitenschiene vorne <-> hinten
         schiene(vorn_unten(s), hinten_unten(s));
     }
-    // Querschienen vorne und hinten
     schiene(vorn_unten(-1), vorn_unten(1));
     schiene(hinten_unten(-1), hinten_unten(1));
-    // Mittelschiene zum Rohrende
-    schiene([x_kiel0 - 4, 0], [hinten_unten(1)[0], 0]);
 }
 
 module fussloecher() {
@@ -179,10 +181,12 @@ module fussloecher() {
 // ---------------------------------------------------------------------
 difference() {
     union() {
-        loft(profil(0, 0, 0));                 // außen
+        rohr(s0, sR + 0.5) prof(r0, true);        // ab sR übernimmt die Trichterhülle
+        trichter_aussen();
         gestell();
     }
-    loft(profil(wand, 5, 2));                  // innen (an beiden Enden offen)
+    rohr(s0 - 5, sR + 0.5) prof(ri, false);
+    trichter_innen();
     fussloecher();
     translate([-500, -500, -100]) cube([1000, 1000, 100]);   // nichts unter z = 0
 }
